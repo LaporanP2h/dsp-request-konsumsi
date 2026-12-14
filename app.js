@@ -42,72 +42,92 @@ function calcTotals(){
   return t;
 }
 
-// Integrasi backend DSP Request Konsumsi V24.
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_TpB8_mAHVNVRxc-6RQ4ir1wUlHRr51OEWKVnKQ6_PBjgwSL_9gLft4T_tKNi7RSN/exec";
+// Integrasi Google Apps Script DSP Request Konsumsi V24.
+// Endpoint harus sama dengan URL Web App V24 yang sudah dideploy.
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwEC-xm97ljkXorj5yvOEchLz1p-S7SMy0OkQ56phkVIgWJlZZIYJj4SChiECEsB6oYWg/exec
+";
 
-// Pemetaan ke MASTER_DEPARTEMEN pada database V24.
-// Form INFRA/PROJECT dan lokasi turunannya memakai ID master yang berbeda.
-const DEPARTMENT_ID_MAP = {
-  "GA":"DEP-001", "HR":"DEP-002", "SHE":"DEP-003", "LOGISTIK":"DEP-004",
-  "OPERATIONAL":"DEP-005", "MOBILE PLANT":"DEP-006", "FIXED PLANT":"DEP-007",
-  "POWER PLANT":"DEP-008", "DREDGING":"DEP-015",
-  "INFRA DAN PROJECT":"DEP-009",
-  "INFRA DAN PROJECT RIWANG":"DEP-011",
-  "INFRA DAN PROJECT TABRU":"DEP-012",
-  "INFRA DAN PROJECT LORI":"DEP-013"
-};
-const V24_MEALS = ["Pagi", "Siang", "Sore", "Shift 2"];
 let submissionReady=false;
-let lastSubmissionId="";
+
+function callApiJsonp(params, timeoutMs=12000){
+  return new Promise((resolve,reject)=>{
+    const callbackName="dspV24Cb_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+    const script=document.createElement("script");
+    const timer=setTimeout(()=>finish(new Error("Waktu pemeriksaan server habis.")),timeoutMs);
+    function finish(err,data){
+      clearTimeout(timer);delete window[callbackName];script.remove();
+      err?reject(err):resolve(data);
+    }
+    window[callbackName]=data=>finish(null,data);
+    script.onerror=()=>finish(new Error("Tidak dapat membaca balasan Apps Script. Periksa URL/deployment."));
+    const query=new URLSearchParams({...params,callback:callbackName,_:String(Date.now())});
+    script.src=GOOGLE_SCRIPT_URL+"?"+query.toString();
+    document.head.appendChild(script);
+  });
+}
+
+async function getDashboardSnapshot(date){
+  const response=await callApiJsonp({action:"getDashboard",tanggal_konsumsi:date});
+  if(!response||response.ok!==true)throw new Error(response?.error||"Balasan dashboard tidak valid.");
+  return response.data;
+}
+
+async function waitForNewSubmission(date, beforeIds, departmentName, expectedTotal){
+  // no-cors POST tidak dapat dibaca langsung oleh browser. Karena itu,
+  // konfirmasi dilakukan dengan membaca dashboard melalui JSONP.
+  for(let attempt=0;attempt<12;attempt++){
+    await new Promise(r=>setTimeout(r,1500));
+    const dash=await getDashboardSnapshot(date);
+    const added=(dash.pengajuan||[]).filter(x=>!beforeIds.has(String(x.submission_id)));
+    const match=added.find(x=>String(x.nama_departemen).toUpperCase()===departmentName.toUpperCase() && Number(x.total_porsi)===expectedTotal);
+    if(match)return match;
+  }
+  throw new Error("Server belum mengonfirmasi pengajuan. Data tidak boleh dianggap tersimpan; periksa tab PENGAJUAN dan Eksekusi Apps Script.");
+}
 
 async function handleMainAction(){
   const btn=$("mainAction");
   if(submissionReady){ await sharePDF(); return; }
   const formId=$("form").value;
-  const departmentId=DEPARTMENT_ID_MAP[formId];
+  const form=master.forms.find(f=>f.id===formId);
   const date=$("date").value;
   const roles=getRoles();
-  if(!departmentId){ alert("Pemetaan departemen belum tersedia untuk "+formId+". Jangan kirim dulu; hubungi administrator."); return; }
   if(!date){ alert("Pilih tanggal konsumsi terlebih dahulu."); return; }
   if(!$("author").value.trim()){ alert("Isi nama pengaju terlebih dahulu."); return; }
 
-  // Backend menyimpan satu record detail untuk setiap jabatan dan periode makan.
+  const periodNames=["Pagi","Siang","Sore","Shift 2"];
   const items=[];
   roles.forEach((name,i)=>{
-    V24_MEALS.forEach((meal,m)=>{
-      const kotak=Math.max(0,Math.floor(Number($("v-"+i+"-"+(m*2)).value)||0));
-      const bungkus=Math.max(0,Math.floor(Number($("v-"+i+"-"+(m*2+1)).value)||0));
-      if(kotak>0 || bungkus>0){
-        items.push({nama_jabatan:String(name||"").trim(),periode_makan:meal,jumlah_kotak:kotak,jumlah_bungkus:bungkus});
+    for(let p=0;p<4;p++){
+      const kotak=Math.max(0,Math.floor(Number($("v-"+i+"-"+(p*2)).value)||0));
+      const bungkus=Math.max(0,Math.floor(Number($("v-"+i+"-"+(p*2+1)).value)||0));
+      if(kotak>0||bungkus>0){
+        items.push({nama_jabatan:String(name).trim(),periode_makan:periodNames[p],jumlah_kotak:kotak,jumlah_bungkus:bungkus,catatan:""});
       }
-    });
+    }
   });
-  if(!items.length){ alert("Isi minimal satu jumlah konsumsi sebelum mengajukan."); return; }
+  if(!items.length){alert("Isi minimal satu jumlah konsumsi sebelum mengajukan.");return;}
 
-  const payload={
-    action:"submitRequest",
-    department_id:departmentId,
-    tanggal_konsumsi:date,
-    dibuat_oleh:$("author").value.trim(),
-    catatan_departemen:"",
-    items:items
-  };
-  btn.disabled=true; btn.textContent="Mengirim…";
-  $("status").textContent="Mengirim pengajuan ke database V24 dan menyiapkan PDF…";
+  const expectedTotal=items.reduce((sum,x)=>sum+x.jumlah_kotak+x.jumlah_bungkus,0);
+  const payload={action:"submitRequest",department_id:formId,tanggal_konsumsi:date,dibuat_oleh:$("author").value.trim(),items};
+  btn.disabled=true;btn.textContent="Mengirim & memverifikasi…";
+  $("status").textContent="Menghubungi database DSP V24. Mohon tunggu konfirmasi penyimpanan…";
   try{
-    // Apps Script ContentService lintas domain memakai no-cors; browser tidak dapat
-    // membaca body respons. Karena itu status simpan harus diverifikasi di Google Sheets.
+    // Ambil daftar ID sebelum POST untuk membedakan pengajuan baru dari data lama.
+    const before=await getDashboardSnapshot(date);
+    const beforeIds=new Set((before.pengajuan||[]).map(x=>String(x.submission_id)));
     await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    const saved=await waitForNewSubmission(date,beforeIds,form?.label||formId,expectedTotal);
     await makePDF();
     submissionReady=true;
-    btn.textContent="Bagikan PDF Pengajuan";
+    btn.textContent="Kirim PDF Pengajuan ke GA";
     $("downloadPdfAction").hidden=false;
-    $("status").textContent="Permintaan pengiriman sudah dikirim. PDF lokal siap. Verifikasi baris PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets sebelum menganggap transaksi tersimpan.";
-    alert("Permintaan pengajuan sudah dikirim dan PDF disiapkan. Karena browser tidak dapat membaca balasan Apps Script pada mode no-cors, periksa tab PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets untuk memastikan data benar-benar tersimpan.");
+    $("status").textContent="Tersimpan dan terverifikasi. Nomor pengajuan: "+saved.submission_id;
+    alert("Pengajuan berhasil tersimpan di database DSP V24.\nNomor: "+saved.submission_id+"\nPDF lokal sudah disiapkan. Klik tombol yang sama untuk membagikan PDF ke GA.");
   }catch(err){
     btn.textContent="Ajukan";
-    $("status").textContent="Pengajuan/PDF gagal diproses: "+err.message;
-    alert("Proses gagal: "+err.message);
+    $("status").textContent="Belum terverifikasi: "+err.message;
+    alert("Pengajuan belum dapat dikonfirmasi.\n\n"+err.message+"\n\nJangan kirim ulang sebelum memeriksa tab PENGAJUAN.");
   }finally{btn.disabled=false;}
 }
 
