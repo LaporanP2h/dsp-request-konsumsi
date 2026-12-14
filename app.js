@@ -44,8 +44,7 @@ function calcTotals(){
 
 // Integrasi Google Apps Script DSP Request Konsumsi V24.
 // Endpoint harus sama dengan URL Web App V24 yang sudah dideploy.
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwEC-xm97ljkXorj5yvOEchLz1p-S7SMy0OkQ56phkVIgWJlZZIYJj4SChiECEsB6oYWg/exec
-";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwEC-xm97ljkXorj5yvOEchLz1p-S7SMy0OkQ56phkVIgWJlZZIYJj4SChiECEsB6oYWg/exec";
 
 let submissionReady=false;
 
