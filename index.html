@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c70"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css"><title>DSP Request Konsumsi V24</title></head>
+<body><header>
+  <div class="header-card">
+    <img class="dsp-logo" src="logo-dsp.png" alt="Logo PT Dua Samudera Perkasa">
+    <div class="brand-copy"><span class="eyebrow">PT DUA SAMUDERA PERKASA</span><h1>Pengajuan Konsumsi</h1><p>Digital Request · General Affair</p></div><button id="openGaDashboard" class="ga-entry" type="button">⌁ Dashboard GA</button>
+  </div>
+  <div class="header-accent"><span></span><span></span><span></span></div>
+</header>
+<main>
+<section id="departmentPicker" class="panel dept-picker"><h2>Pilih Departemen</h2><p class="hint">Pilih departemen untuk membuka formulir pengajuan konsumsi.</p><div id="departmentCards" class="department-cards"></div></section>
+<section class="panel request-panel" hidden><div class="form-heading"><button type="button" id="changeDepartment" class="light">← Ganti Departemen</button><span id="selectedDepartment" class="dept-pill"></span></div><h2>Formulir Pengajuan</h2>
+<label>Pilih formulir sesuai lembar yang digunakan<select id="form"></select></label>
+<label>Tanggal pengajuan<input id="date" type="date"></label>
+<label>Nama pengaju <small>(akan diisi di dalam tanda kurung pada PDF asli)</small><input id="author" placeholder="Nama lengkap"></label>
+<div id="roleRows"></div><button type="button" id="addRoleRow" class="light add-row">＋ Tambah baris jabatan</button><div class="totals" id="totals"></div></section>
+<section class="panel request-panel" hidden><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
+<section class="panel request-panel" hidden><h2>Tanda tangan</h2><p class="hint">Area tanda tangan dibuat ringkas agar goresan tetap rapi. Gunakan jari atau stylus; tanda tangan dapat dikosongkan jika akan ditandatangani manual.</p>
+<label>Tanda tangan pengaju<canvas id="sigAuthor" width="420" height="120"></canvas></label>
+<div class="sig-tools"><button class="light" type="button" data-import="sigAuthor">Tempel / Pilih Foto</button><button class="light" type="button" data-camera="sigAuthor">Ambil dari Kamera</button><button class="light" data-clear="sigAuthor" type="button">Hapus</button></div>
+<input class="sig-file" id="file-sigAuthor" type="file" accept="image/*" hidden>
+<label>Tanda tangan penerima<canvas id="sigReceiver" width="420" height="120"></canvas></label>
+<div class="sig-tools"><button class="light" type="button" data-import="sigReceiver">Tempel / Pilih Foto</button><button class="light" type="button" data-camera="sigReceiver">Ambil dari Kamera</button><button class="light" data-clear="sigReceiver" type="button">Hapus</button></div>
+<input class="sig-file" id="file-sigReceiver" type="file" accept="image/*" hidden>
+<p class="hint">Foto tanda tangan di kertas putih akan diproses otomatis: latar putih/terang dibuat transparan dan area tanda tangan dipotong. Hasilnya tetap bisa dirapikan dengan menggambar langsung di kotak.</p></section>
+<section class="panel excel-panel request-panel" hidden><h2>Integrasi Google Spreadsheet</h2>
+<p class="hint">Setelah pengajuan, data dikirim ke Google Spreadsheet dan PDF formulir asli disiapkan untuk dibagikan melalui WhatsApp.</p>
+<button class="primary" id="mainAction" type="button">Ajukan</button>
+<button class="light" id="downloadPdfAction" type="button" hidden>Download PDF</button>
+<p class="hint">Klik Ajukan untuk mengirim data dan menyiapkan PDF. Setelah diterima, tombol berubah menjadi Kirim PDF Pengajuan ke GA dan tombol Download PDF akan tersedia.</p></section>
+<p id="status" class="hint" aria-live="polite"></p>
+<section id="gaDashboardView" class="ga-view" hidden>
+<div class="ga-app">
+  <aside class="ga-sidebar">
+    <div class="ga-brand"><img src="logo-dsp.png" alt="DSP"><div><b>DSP</b><strong>KONSUMSI DIGITAL</strong><small>PT DUA SAMUDERA PERKASA</small></div></div>
+    <nav class="ga-nav" aria-label="Navigasi dashboard">
+      <div class="ga-nav-caption">MENU UTAMA</div>
+      <button class="ga-nav-item active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+      <button class="ga-nav-item" data-page="rekap"><span>▤</span>Rekap Konsumsi</button>
+      <button class="ga-nav-item" data-page="analisis"><span>▥</span>Analisis Departemen</button>
+    </nav>
+    <div class="ga-sidebar-bottom"><div class="ga-sidebar-note">SISTEM OPERASIONAL<br>Pengelolaan Konsumsi DSP</div><button id="backToForm" class="ga-back">← Kembali ke Formulir</button><small>DSP GA DIGITAL · V24 PREVIEW</small></div>
+  </aside>
+  <div class="ga-workspace">
+    <header class="ga-topbar">
+      <div class="ga-search"><span>⌕</span><input id="gaSearch" type="search" placeholder="Cari departemen atau data konsumsi..."><kbd>Ctrl + K</kbd></div>
+      <div class="ga-account"><span class="ga-avatar">GA</span><div><b>Supervisor GA</b><small>Akun Supervisor</small></div><span>⌄</span></div>
+    </header>
+    <div class="ga-content">
+      <div class="ga-pagehead"><div><span class="ga-eyebrow">PT DUA SAMUDERA PERKASA · GENERAL AFFAIR</span><h2 id="gaPageTitle">Dashboard Konsumsi</h2><p id="gaPageSubtitle">Ringkasan pengajuan dan konsumsi operasional DSP.</p></div><div class="ga-period"><label for="gaDate">Periode</label><input id="gaDate" type="date" value="2026-12-14"></div></div>
+      <div class="ga-filters"><label>Departemen<select id="gaDept"><option value="">Semua Departemen</option></select></label><button id="gaRefresh" class="ga-refresh">↻ Perbarui Data</button><span id="gaNotice" class="ga-notice">Menghubungkan ke spreadsheet...</span></div>
+      <section class="ga-page active" id="page-dashboard">
+        <div class="ga-kpis">
+          <article class="kpi-pink"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg></span><div><b id="gaK1">—</b><strong>Departemen Mengajukan</strong><small>Memiliki data pada tanggal dipilih</small></div></article>
+          <article class="kpi-blue"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 10h-13L4 10Z"/><path d="M8 10l4-6 4 6M8 14h8M9 17h.01M15 17h.01"/></svg></span><div><b id="gaK3">—</b><strong>Total Porsi Diajukan</strong><small>Akumulasi seluruh slot makan</small></div></article>
+          <article class="kpi-purple"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M17 10v3h4"/></svg></span><div><b>—</b><strong>Porsi Diterima Vendor</strong><small>Belum tersedia pada spreadsheet</small></div></article>
+          <article class="kpi-magenta"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg></span><div><b>—</b><strong>Porsi Didistribusikan</strong><small>Belum tersedia pada spreadsheet</small></div></article>
+        </div>
+        <div class="ga-dashboard-grid">
+          <article class="ga-card ga-dept-card"><div class="ga-cardhead"><div><h3>Total Porsi per Departemen</h3><p>Pada tanggal terpilih</p></div><span class="ga-chip">HARIAN</span></div><div id="gaDeptBars" class="ga-bars"></div></article>
+          <article class="ga-card"><div class="ga-cardhead"><div><h3>Tren Total Porsi</h3><p>7 hari terakhir dalam periode</p></div></div><canvas id="gaDailyChart"></canvas></article>
+          <article class="ga-card"><div class="ga-cardhead"><div><h3>Komposisi Slot Konsumsi</h3><p>Rincian slot pada tanggal terpilih</p></div></div><canvas id="gaMealChart"></canvas><div id="gaMealLegend" class="ga-legend"></div></article>
+          <article class="ga-card"><div class="ga-cardhead"><div><h3>Realisasi Konsumsi Bulanan</h3><p>Total porsi tercatat pada bulan berjalan</p></div></div><div class="ga-month-total"><b id="gaK4">—</b><span>Total porsi bulan ini</span></div><div id="gaMonthNote" class="ga-month-note">Data Desember 2026 dari spreadsheet.</div></article>
+        </div>
+        <article class="ga-card ga-lower-card"><div class="ga-cardhead"><div><h3>Rekap Departemen Hari Ini</h3><p>Data aktual yang terbaca dari spreadsheet</p></div><button class="ga-text-link" data-goto="rekap">Lihat Semua →</button></div><div class="ga-tablewrap"><table><thead><tr><th>Departemen</th><th>Sumber Data</th><th>Total Porsi</th></tr></thead><tbody id="gaRows"><tr><td colspan="3">Memuat data...</td></tr></tbody></table></div></article>
+      </section>
+      <section class="ga-page" id="page-rekap" hidden>
+        <div class="ga-section-intro"><div><h3>Rekap Konsumsi</h3><p>Rangkuman pengajuan konsumsi per departemen berdasarkan tanggal dan filter yang dipilih.</p></div><button id="gaExport" class="ga-refresh">↓ Unduh CSV</button></div>
+        <div class="ga-kpis ga-rekap-kpis"><article><span>Total Departemen</span><b id="rekapDeptCount">—</b></article><article><span>Total Porsi Hari Ini</span><b id="rekapPortions">—</b></article><article><span>Jabatan Terisi</span><b id="rekapRoles">—</b></article><article><span>Total Porsi Bulanan</span><b id="rekapMonthly">—</b></article></div>
+        <article class="ga-card"><div class="ga-cardhead"><div><h3>Rincian Konsumsi per Departemen</h3><p>Data diambil langsung dari matriks spreadsheet.</p></div></div><div class="ga-tablewrap"><table><thead><tr><th>No.</th><th>Departemen</th><th>Total Porsi</th><th>Kontribusi</th></tr></thead><tbody id="gaRekapRows"><tr><td colspan="4">Memuat...</td></tr></tbody></table></div></article>
+      </section>
+      <section class="ga-page" id="page-analisis" hidden>
+        <div class="ga-section-intro"><div><h3>Analisis Departemen</h3><p>Perbandingan porsi dan pola konsumsi pada tanggal yang dipilih.</p></div></div>
+        <div class="ga-dashboard-grid ga-analysis-grid"><article class="ga-card"><div class="ga-cardhead"><div><h3>Peringkat Konsumsi Departemen</h3><p>Urutan berdasarkan total porsi.</p></div></div><div id="gaAnalysisBars" class="ga-bars"></div></article><article class="ga-card"><div class="ga-cardhead"><div><h3>Tren Konsumsi Harian</h3><p>Pergerakan total porsi.</p></div></div><canvas id="gaAnalysisChart"></canvas></article></div>
+        <article class="ga-card"><div class="ga-cardhead"><div><h3>Ringkasan Analisis</h3><p>Interpretasi berdasarkan data aktual yang tersedia.</p></div></div><div id="gaAnalysisSummary" class="ga-analysis-summary">Memuat analisis...</div></article>
+      </section>
+      <footer class="ga-footer">DSP KONSUMSI DIGITAL · INTERNAL GENERAL AFFAIR · DATA SPREADSHEET</footer>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+<footer>DSP/F/GA/011 · Template asli perusahaan</footer>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="app.js"></script><div id="gaLoginModal" class="ga-modal" hidden><div class="ga-login"><div class="ga-lock">DSP</div><span class="ga-eyebrow">RESTRICTED ACCESS</span><h2>Dashboard GA</h2><p>Masukkan sandi administrator untuk membuka analitik konsumsi.</p><input id="gaPassword" type="password" placeholder="Sandi Admin" autocomplete="current-password"><div id="gaLoginError" class="ga-login-error"></div><div class="ga-login-actions"><button id="gaCancel" type="button">Batal</button><button id="gaLogin" type="button">Buka Dashboard</button></div></div></div><script src="ga-dashboard.js"></script></body></html>

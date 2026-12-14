@@ -1,0 +1,4 @@
+Current tested Apps Script Web App endpoint:
+https://script.google.com/macros/s/AKfycbw_TpB8_mAHVNVRxc-6RQ4ir1wUlHRr51OEWKVnKQ6_PBjgwSL_9gLft4T_tKNi7RSN/exec
+
+Note: endpoint is public and currently not authenticated. Treat as test only.

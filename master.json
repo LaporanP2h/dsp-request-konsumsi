@@ -1,0 +1,214 @@
+{
+  "departments": {
+    "GA": [
+      "SUPERVISOR GA",
+      "OFFICER GA",
+      "MEP FOREMAN",
+      "ADMIN GA",
+      "DRIVER GA",
+      "BUILDING MENTENANCE",
+      "OFFICE BOY/GIRL",
+      "AC TECHNICIAN",
+      "GARDENER",
+      "MARBOT",
+      "RESEPSIONIS",
+      "WAKAR",
+      "DINAS"
+    ],
+    "HR": [
+      "SUPERINTENDENT HRGA",
+      "SUPERVISOR HR",
+      "OFFICER HR",
+      "ADMIN HR",
+      "DINAS",
+      "KARYAWAN KONTRAK"
+    ],
+    "SHE": [
+      "SUPERVISOR SHE",
+      "OFFICER SHE",
+      "OFFICER MEDIS",
+      "MAGANG",
+      "ENVIRO OFFICER",
+      "HSE OFFICER PROJECT"
+    ],
+    "LOGISTIK": [
+      "SUPERVISOR LOGISTIC",
+      "OFFICER LOGISTIC",
+      "FUELMAN",
+      "OILMAN",
+      "DRIVER FT",
+      "DRIVER ST",
+      "STOREMAN",
+      "FUELMAN RIWANG",
+      "FUELMAN TABRU",
+      "DINAS"
+    ],
+    "OPERATIONAL": [
+      "MANAGER OPERATIONAL",
+      "FIELD OPRATION SPV",
+      "FOREMAN PORT",
+      "DRIVER WATER TRUK",
+      "OP EXCAVATOR",
+      "OP WHEEL LOADER",
+      "LODING MASTER",
+      "MOORING",
+      "ASISTEN MASTER LOADING",
+      "CHECKER",
+      "QUALITY CONTROL",
+      "ADMIN OPERASIONAL",
+      "MCC CRUSHER",
+      "DRIVER DUMP TRUK",
+      "OFFICER OPERASIONAL",
+      "FOREMAN QUALITY CONTROL",
+      "OPERATOR SPEEDBOAD"
+    ],
+    "MOBILE PLANT": [
+      "SUPERVISOR MEKANIK",
+      "FOREMAN",
+      "PLANER",
+      "MEKANIK",
+      "TYERMAN",
+      "WELDER",
+      "DRIVER GT",
+      "DREASEMAN",
+      "WHASINGMAN",
+      "MEKANIK BIN",
+      "VENDOR AC",
+      "KARYAWAN DINAS"
+    ],
+    "FIXED PLANT": [
+      "SUPERVISOR",
+      "FOREMAN",
+      "ELECTRICAL",
+      "CONTROL PANEL",
+      "PUMP FACILITY",
+      "HELPER CLEANING CREW",
+      "PLANER",
+      "ADM PLANER"
+    ],
+    "POWER PLANT": [
+      "SUPERINTENDENT POWER PLANT",
+      "SUPERVISOR POWER PLANT",
+      "FOREMAN",
+      "CREW BOILER",
+      "CREW TURBIN",
+      "CREW ELEKTRIK",
+      "CREW MEKANIK",
+      "CREW WTP",
+      "CREW FUELPIT",
+      "PLANER",
+      "ADMIN PLANER"
+    ],
+    "INFRA DAN PROJECT": [
+      "MANAGER INFRA",
+      "SUPERVISOR INFRA",
+      "FOREMAN INFRASTRUKTUR",
+      "CHECKER & SUPPORT",
+      "DRIVER DUMP TRUCK",
+      "DRIVER WATER TRUCK",
+      "OPERATOR EXCAVATOR",
+      "OPERATOR VIBRO COMPACTOR",
+      "OPERATOR DOZER",
+      "OPERATOR GLEDER",
+      "ADMIN PCR",
+      "DRIVER JB",
+      "MANAGER PROJECT",
+      "SUPERINTENDENT PROJECT",
+      "SUPERVISOR PROJECT",
+      "OFFICER PROJECT"
+    ],
+    "DREDGING": []
+  },
+  "forms": [
+    {
+      "id": "GA",
+      "label": "GA",
+      "file": "GA.pdf"
+    },
+    {
+      "id": "HR",
+      "label": "HR",
+      "file": "HR.pdf"
+    },
+    {
+      "id": "SHE",
+      "label": "SHE",
+      "file": "SHE.pdf"
+    },
+    {
+      "id": "LOGISTIK",
+      "label": "LOGISTIK",
+      "file": "LOGISTIK.pdf"
+    },
+    {
+      "id": "OPERATIONAL",
+      "label": "OPERATIONAL",
+      "file": "OPERATIONAL.pdf"
+    },
+    {
+      "id": "MOBILE PLANT",
+      "label": "MOBILE PLANT",
+      "file": "MOBILE PLANT.pdf"
+    },
+    {
+      "id": "FIXED PLANT",
+      "label": "FIXED PLANT",
+      "file": "FIXED PLANT.pdf"
+    },
+    {
+      "id": "POWER PLANT",
+      "label": "POWER PLANT",
+      "file": "POWER PLANT.pdf"
+    },
+    {
+      "id": "DREDGING",
+      "label": "DREDGING",
+      "file": "DREDGING.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT",
+      "label": "INFRA DAN PROJECT",
+      "file": "INFRA DAN PROJECT.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT RIWANG",
+      "label": "INFRA & PROJECT — RIWANG",
+      "file": "INFRA DAN PROJECT RIWANG.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT TABRU",
+      "label": "INFRA & PROJECT — TABRU",
+      "file": "INFRA DAN PROJECT TABRU.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT LORI",
+      "label": "INFRA & PROJECT — LORI",
+      "file": "INFRA DAN PROJECT LORI.pdf"
+    }
+  ],
+  "locations": [
+    "SEI DUA",
+    "SEI DANAU",
+    "POWER PLANT",
+    "BATU ENGAU",
+    "HO",
+    "MESS JHONLIN",
+    "RIWANG",
+    "TABRU",
+    "LORI",
+    "PROYEK GROGOT"
+  ],
+  "divisions": [
+    "HR",
+    "OP SUPPORT",
+    "PORT OPERATION",
+    "MOBILE PLANT",
+    "SHE",
+    "LOGISTIK",
+    "FIXED PLANT",
+    "POWER PLANT",
+    "GA",
+    "DREDGING",
+    "INFRASTRUKTUR & PROJECT"
+  ]
+}
